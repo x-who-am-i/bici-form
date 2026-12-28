@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پرسشنامه ترس از تصویر بدن (BICI)</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#181b22; --card2:#1f232c; --line:#2a2f3a;
+    --text:#e8eaed; --muted:#9aa0ab; --accent:#6c8cff; --accent2:#8b5cf6;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Vazirmatn","Segoe UI",Tahoma,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%, #1b2030 0%, var(--bg) 60%);
+    color:var(--text); min-height:100vh; line-height:1.8;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:32px 18px 80px}
+  header.hero{
+    background:linear-gradient(135deg, rgba(108,140,255,.14), rgba(139,92,246,.10));
+    border:1px solid var(--line); border-radius:20px; padding:28px 26px; margin-bottom:26px;
+  }
+  header.hero h1{font-size:1.6rem;font-weight:800}
+  header.hero p{color:var(--muted);margin-top:8px;font-size:.95rem}
+  .progress-bar{
+    position:sticky;top:0;z-index:20;background:rgba(15,17,21,.85);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+    padding:10px 18px;margin:0 -18px 22px;
+  }
+  .progress-track{height:6px;background:#232833;border-radius:99px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s ease}
+  .progress-text{font-size:.78rem;color:var(--muted);margin-top:6px;text-align:left;direction:ltr}
+  .question{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:18px 20px;margin-bottom:14px;
+  }
+  .q-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+  .q-num{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    font-weight:800;font-size:.85rem;color:#fff;
+  }
+  .q-text{font-size:.98rem;font-weight:500;padding-top:2px}
+  .options{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .opt{
+    position:relative;border:1px solid var(--line);background:var(--card2);
+    border-radius:10px;padding:10px 4px;text-align:center;cursor:pointer;
+    font-size:.8rem;color:var(--muted);transition:all .15s ease;user-select:none;
+  }
+  .opt:hover{border-color:#4a5468;color:var(--text)}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt span.val{display:block;font-size:.7rem;color:#5f6672;margin-top:2px}
+  .opt:has(input:checked){
+    border-color:var(--accent);
+    background:linear-gradient(135deg, rgba(108,140,255,.18), rgba(139,92,246,.14));
+    color:#fff;box-shadow:0 0 0 1px rgba(108,140,255,.35) inset;
+  }
+  .opt:has(input:checked) span.val{color:#c7d0ff}
+  .actions{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+  button{
+    font-family:inherit;cursor:pointer;border:none;border-radius:12px;
+    padding:13px 22px;font-size:.95rem;font-weight:700;
+    transition:transform .12s, filter .15s, opacity .15s;
+  }
+  button:active{transform:scale(.98)}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;flex:1;min-width:180px;
+    box-shadow:0 8px 24px -8px rgba(108,140,255,.6);
+  }
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .btn-ghost:hover{color:var(--text);border-color:#4a5468}
+  .result{
+    display:none;margin-top:28px;background:var(--card);border:1px solid var(--line);
+    border-radius:20px;padding:26px;animation:fadeUp .4s ease;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .result h2{font-size:1.25rem;font-weight:800;margin-bottom:18px}
+  .score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+  .score-card{
+    background:var(--card2);border:1px solid var(--line);border-radius:14px;
+    padding:16px;text-align:center;
+  }
+  .score-card .label{font-size:.78rem;color:var(--muted)}
+  .score-card .value{font-size:1.7rem;font-weight:800;margin-top:4px;direction:ltr}
+  .score-card .range{font-size:.7rem;color:#5f6672;direction:ltr;margin-top:2px}
+  .verdict{
+    border-radius:14px;padding:16px 18px;font-weight:700;font-size:1rem;
+    display:flex;align-items:center;gap:12px;border:1px solid var(--line);
+    background:var(--card2);
+  }
+  .verdict .dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+  .v-low .dot{background:var(--ok)}
+  .v-mid .dot{background:var(--warn)}
+  .v-high .dot{background:var(--bad)}
+  .v-low{border-color:rgba(52,211,153,.35)}
+  .v-mid{border-color:rgba(251,191,36,.35)}
+  .v-high{border-color:rgba(248,113,113,.35)}
+  .disclaimer{margin-top:18px;font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:14px}
+  .send-status{margin-top:14px;font-size:.82rem;color:var(--muted)}
+  .send-status.ok{color:var(--ok)}
+  .send-status.err{color:var(--bad)}
+  @media (max-width:560px){
+    .options{grid-template-columns:repeat(5,1fr);gap:5px}
+    .opt{font-size:.68rem;padding:8px 2px}
+    .opt span.val{font-size:.62rem}
+    header.hero h1{font-size:1.3rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>پرسشنامه ترس از تصویر بدن</h1>
+    <p>Body Image Concern Inventory (BICI) — این پرسشنامه ۱۹ سوال دارد و نگرانی شما درباره ظاهر و تأثیر آن بر عملکرد اجتماعی‌تان را می‌سنجد. لطفاً هر جمله را با دقت بخوانید و گزینه‌ای را انتخاب کنید که بیشترین تطابق را با شما دارد.</p>
+  </header>
+
+  <div class="progress-bar">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 19</div>
+  </div>
+
+  <form id="quizForm"></form>
+
+  <div class="actions">
+    <button type="button" class="btn-primary" id="submitBtn" disabled>محاسبه نمره</button>
+    <button type="button" class="btn-ghost" id="resetBtn">پاک کردن پاسخ‌ها</button>
+  </div>
+
+  <section class="result" id="result">
+    <h2>نتیجه شما</h2>
+    <div class="score-grid">
+      <div class="score-card">
+        <div class="label">نمره کل</div>
+        <div class="value" id="totalScore">—</div>
+        <div class="range">۱۹ تا ۹۵</div>
+      </div>
+      <div class="score-card">
+        <div class="label">نارضایتی و خجالت از ظاهر</div>
+        <div class="value" id="dim1Score">—</div>
+        <div class="range">۱۱ سوال</div>
+      </div>
+      <div class="score-card">
+        <div class="label">تداخل در عملکرد اجتماعی</div>
+        <div class="value" id="dim2Score">—</div>
+        <div class="range">۸ سوال</div>
+      </div>
+    </div>
+    <div class="verdict" id="verdict">
+      <span class="dot"></span>
+      <span id="verdictText">—</span>
+    </div>
+    <p class="disclaimer">این نتیجه صرفاً یک خودارزیابی است و جایگزین تشخیص تخصصی روان‌شناسی یا روان‌پزشکی نیست. اگر نگرانی شما شدید است، توصیه می‌شود با متخصص مشورت کنید.</p>
+  </section>
+</div>
+
+<script>
+// ⬇⬇⬇ این آدرس را در قدم‌های بعدی از Google Apps Script می‌گیری و جای‌گذاری می‌کنی ⬇⬇⬇
+const SCRIPT_URL = "PUT_YOUR_GOOGLE_SCRIPT_URL_HERE";
+// ⬆⬆⬆ ⬆⬆⬆
+
+const questions = [
+  "من از بعضی قسمت‌های ظاهری‌ام ناراضی هستم.",
+  "وقت زیادی برای وارسی ظاهرم در آینه تلف می‌کنم.",
+  "احساس می‌کنم اطرافیانم درباره‌ی ظاهرم نظر منفی دارند.",
+  "وقتی ظاهرم راضی‌کننده نباشد علاقه ندارم در فعالیت‌های اجتماعی شرکت کنم.",
+  "احساس می‌کنم قسمت‌هایی از ظاهرم خیلی جذاب نیستند.",
+  "با استفاده از انواع لوازم آرایشی-بهداشتی، سعی می‌کنم تا بتوانم ظاهرم را بهتر کنم.",
+  "به‌دنبال کسب تأیید و نظر دیگران درباره‌ی ظاهرم هستم.",
+  "احساس می‌کنم که بعضی قسمت‌هایی از ظاهرم را باید تغییر دهم.",
+  "من از بعضی از اعضای بدنم خجالت می‌کشم.",
+  "ظاهرم را با مدل‌های روز و یا اطرافیانم مقایسه می‌کنم.",
+  "سعی می‌کنم تا بعضی عیب‌های ظاهری‌ام را بپوشانم.",
+  "وجود هرگونه عیب و نقص در ظاهرم را وارسی می‌کنم.",
+  "از لباس‌هایی استفاده می‌کنم که بتوانم بعضی قسمت‌های غیرجذاب بدنم را پنهان کنم.",
+  "احساس می‌کنم دیگران از نظر ظاهری جذاب‌تر از من هستند.",
+  "احساس می‌کنم برای تغییر بعضی قسمت‌هایی از ظاهرم باید با یک متخصص مشورت کنم.",
+  "من فعالیت‌های اجتماعی‌ام را بخاطر ظاهرم از دست خواهم داد.",
+  "خجالت می‌کشم به خاطر ظاهرم خانه را ترک کنم.",
+  "می‌ترسم که دیگران عیبی در ظاهرم کشف کنند.",
+  "من از نگاه کردن به خودم در آینه می‌ترسم."
+];
+
+const options = [
+  {label:"هرگز", value:1},
+  {label:"به ندرت", value:2},
+  {label:"گاهی", value:3},
+  {label:"اغلب", value:4},
+  {label:"همیشه", value:5}
+];
+
+const dim1 = [1,3,5,8,9,14,15,16,17,18,19];
+const dim2 = [2,4,6,7,10,11,12,13];
+
+const form = document.getElementById("quizForm");
+const answers = new Array(questions.length).fill(null);
+
+questions.forEach((q, i) => {
+  const card = document.createElement("div");
+  card.className = "question";
+  card.innerHTML = `
+    <div class="q-head">
+      <div class="q-num">${i+1}</div>
+      <div class="q-text">${q}</div>
+    </div>
+    <div class="options">
+      ${options.map(o => `
+        <label class="opt">
+          <input type="radio" name="q${i}" value="${o.value}">
+          ${o.label}
+          <span class="val">${o.value}</span>
+        </label>
+      `).join("")}
+    </div>
+  `;
+  form.appendChild(card);
+});
+
+form.addEventListener("change", (e) => {
+  if(e.target.name && e.target.name.startsWith("q")){
+    const idx = parseInt(e.target.name.slice(1));
+    answers[idx] = parseInt(e.target.value);
+    updateProgress();
+  }
+});
+
+function updateProgress(){
+  const answered = answers.filter(a => a !== null).length;
+  const pct = (answered / questions.length) * 100;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `${answered} / ${questions.length}`;
+  document.getElementById("submitBtn").disabled = answered < questions.length;
+}
+
+document.getElementById("submitBtn").addEventListener("click", async () => {
+  if(answers.includes(null)){
+    alert("لطفاً به همه سوالات پاسخ دهید.");
+    return;
+  }
+
+  const total = answers.reduce((a,b) => a+b, 0);
+  const s1 = dim1.reduce((sum, qNum) => sum + answers[qNum-1], 0);
+  const s2 = dim2.reduce((sum, qNum) => sum + answers[qNum-1], 0);
+
+  document.getElementById("totalScore").textContent = total;
+  document.getElementById("dim1Score").textContent = s1;
+  document.getElementById("dim2Score").textContent = s2;
+
+  const verdict = document.getElementById("verdict");
+  const verdictText = document.getElementById("verdictText");
+  verdict.className = "verdict";
+  let verdictLabel = "";
+
+  if(total <= 37){
+    verdict.classList.add("v-low");
+    verdictLabel = "ترس از تصویر بدن بسیار کم یا عدم ترس از تصویر بدن";
+  } else if(total <= 52){
+    verdict.classList.add("v-low");
+    verdictLabel = "ترس از تصویر بدن کم";
+  } else if(total <= 69){
+    verdict.classList.add("v-mid");
+    verdictLabel = "ترس از تصویر بدن متوسط";
+  } else {
+    verdict.classList.add("v-high");
+    verdictLabel = "ترس از تصویر بدن زیاد";
+  }
+  verdictText.textContent = verdictLabel;
+
+  const res = document.getElementById("result");
+  res.style.display = "block";
+  res.scrollIntoView({behavior:"smooth", block:"start"});
+
+  // ارسال به Google Sheets (اگر URL تنظیم شده باشد)
+  if(SCRIPT_URL && !SCRIPT_URL.includes("PUT_YOUR")){
+    try {
+      const status = document.getElementById("sendStatus");
+      if(status){ status.textContent = "در حال ارسال نتیجه..."; status.className = "send-status"; }
+
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers: answers,
+          total: total,
+          dim1: s1,
+          dim2: s2,
+          verdict: verdictLabel,
+          timestamp: new Date().toISOString()
+        })
+      });
+      if(status){ status.textContent = "✅ نتیجه شما با موفقیت ثبت شد."; status.className = "send-status ok"; }
+    } catch(err) {
+      const status = document.getElementById("sendStatus");
+      if(status){ status.textContent = "⚠️ ارسال نتیجه ناموفق بود (اما نمره شما محاسبه شد)."; status.className = "send-status err"; }
+      console.error(err);
+    }
+  }
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  form.reset();
+  answers.fill(null);
+  updateProgress();
+  document.getElementById("result").style.display = "none";
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+updateProgress();
+</script>
+</body>
+</html>
